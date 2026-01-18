@@ -1,0 +1,22 @@
+Eu acabei de adicionar a API Provider para post, para extração dos posts.
+
+E o que eu preciso agora é que a gente faça a configuração, né? Para que a extração do post funcione, ela tem que funcionar em alguns passos, em etapas diferentes.
+
+Primeiro, sempre quando um novo perfil é adicionado ou ele é editado, algum dado é atualizado do perfil. Tem que ser feita a extração dos posts, né? E lembrando que já acontece naturalmente, já é programado para quando cadastrar um novo perfil.
+
+Ele primeiro extrai os dados do perfil, depois os stories, e na sequência agora a gente tem que adicionar também para que ele extraia os posts. 
+
+E também claro, ele precisa extrair os posts seguindo a regra da frequência de postes, né?
+
+Que cada um de perfil vai ter a sequência de postes. E também tem que ser feita a extração quando o usuário ele clica lá no botão de ações na página Profile Details (no botão de ações lá tem a opção de fazer a extração de posts manual).
+
+Então ali também deve ser feita a extração dos posts, lembrando que a extração dos posts pelo botão de ação, quando é feita de maneira manual, ele não deve interferir de maneira alguma na programação já pré-definida da frequência de extração dos posts. 
+
+E uma regra, aqui muito importante: eu vou fornecer logo abaixo o formato de seu URL para poder fazer a requisição API, né, onde tem ali os parâmetros, as variáveis que serão utilizadas.
+
+É importante que você já saiba. A gente sempre vai ter que adicionar ali a data de início (que é o Start Date) e o End Date, que é a data de finalização.
+
+E sempre o Start Date vai ser 72 horas antes do momento em que está sendo extraído. Então, sempre até três dias antes, né? E o End Date é a data atual, né? Ou pode deixar vazio também, porque já é considerado. Mas sempre o Start Date tem que ser 72 horas antes do momento em que está solicitando a extração. 
+
+
+curl -H "Authorization: Bearer 944484355860e2dadc57278f2bdd6ce4c9a39e4df7a17367e1da0063d408df4f" -H "Content-Type: application/json" -d '{"input":[{"url":"https://www.instagram.com/athaynaamorim","start_date":"01-02-2026","end_date":"01-05-2026","post_type":""}]}' "https://api.brightdata.com/datasets/v3/scrape?dataset_id=gd_lk5ns7kz21pck8jpis&notify=false&include_errors=true&type=discover_new&discover_by=url"

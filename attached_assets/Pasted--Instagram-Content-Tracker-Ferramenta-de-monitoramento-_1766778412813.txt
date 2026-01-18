@@ -1,0 +1,170 @@
+# Instagram Content Tracker
+
+**Ferramenta de monitoramento e extração automatizada de conteúdo do Instagram**
+
+---
+
+## Visão Geral
+
+Plataforma MVP para monitoramento contínuo de perfis do Instagram, realizando extração automatizada de conteúdo através de integração com APIs especializadas. O sistema organiza, armazena e disponibiliza relatórios analíticos sobre o conteúdo coletado.
+
+---
+
+## Arquitetura de Extração
+
+O sistema opera com **duas categorias macro de conteúdo**, cada uma com sua própria integração de API e mecanismo de redundância:
+
+| Categoria | Tipos de Conteúdo | Estratégia de API |
+|-----------|-------------------|-------------------|
+| **Stories** | Stories (imagens e vídeos) | API primária + API de fallback |
+| **Posts** | Reels, Posts Estáticos, Carrosséis | API primária + API de fallback |
+
+### Fluxo de Resiliência
+
+1. Tentativa de extração via API primária da categoria
+2. Em caso de falha (timeout, rate limit, erro), acionamento automático da API de backup
+3. Registro de logs para monitoramento de saúde das integrações
+
+> *Essa arquitetura garante maior disponibilidade e confiabilidade na coleta, minimizando perdas de conteúdo por instabilidade de provedores externos.*
+
+---
+
+## Funcionalidades Principais
+
+### Gerenciamento de Perfis
+
+- Cadastro e configuração de perfis do Instagram a serem monitorados
+- Definição individual de frequência de coleta (vezes por dia)
+- Agendamento de horários específicos para execução do scraping
+- Seleção de categorias a monitorar por perfil (Stories, Posts ou ambos)
+
+### Extração e Armazenamento
+
+- Coleta automatizada com fallback automático entre provedores
+- Categorização automática por tipo de conteúdo
+- Persistência de metadados e informações estruturadas em banco de dados
+- Upload de arquivos de mídia (imagens e vídeos) para storage S3-compatible (Cloudflare R2)
+
+### Relatórios e Analytics
+
+- Dashboard com métricas e KPIs principais
+- Relatórios de extração com filtros por período (diário, semanal, mensal ou customizado)
+- Visualização categorizada por tipo de conteúdo e por categoria macro
+- Histórico de coletas por perfil monitorado
+- Monitoramento de taxa de sucesso/falha por API
+
+---
+
+## Configurações do Sistema (Painel Admin)
+
+O painel administrativo oferece controle completo sobre as integrações externas e configurações de infraestrutura.
+
+---
+
+### Configuração de Storage (S3)
+
+Gerenciamento das credenciais e configurações do armazenamento de mídias em serviços S3-compatible.
+
+**Campos Configuráveis:**
+
+- Provider (Cloudflare R2, AWS S3, MinIO, etc.)
+- Endpoint URL
+- Access Key ID
+- Secret Access Key
+- Nome do Bucket
+- Região (quando aplicável)
+- Prefixo de pasta para organização (ex: `/instagram/{profile_id}/{content_type}/`)
+- URL pública base (para acesso às mídias)
+
+**Configurações Avançadas:**
+
+- Tempo de expiração de URLs assinadas (signed URLs)
+- Política de retenção de arquivos
+- Compressão automática de imagens (opcional)
+- Conversão de formato de vídeo (opcional)
+
+**Ações Disponíveis:**
+
+- Testar conexão com o bucket
+- Verificar permissões de leitura/escrita
+- Visualizar estatísticas de uso (espaço utilizado, quantidade de arquivos)
+
+---
+
+### Gerenciamento de APIs de Scraping
+
+Controle completo sobre as integrações com APIs externas de scraping.
+
+### Cadastro e Configuração de APIs
+
+- Registro de múltiplas APIs por categoria (Stories e Posts)
+- Campos configuráveis por API:
+  - Nome identificador
+  - Categoria de uso (Stories / Posts)
+  - Endpoint base
+  - Credenciais (API Key, tokens, etc.)
+  - Prioridade (primária ou fallback)
+  - Timeout de requisição (ms)
+  - Limite de requisições por minuto/hora (rate limit interno)
+
+### Ordem de Prioridade e Fallback
+
+- Definição de hierarquia entre APIs de uma mesma categoria (drag-and-drop ou numeração)
+- Configuração de condições de fallback:
+  - Tipos de erro que acionam fallback (ex: 429, 500, timeout)
+  - Número de tentativas antes de acionar próxima API
+  - Delay entre tentativas (ms)
+
+### Monitoramento de Saúde das APIs
+
+- Status em tempo real (online/offline/degradada)
+- Métricas por API:
+  - Total de requisições (dia/semana/mês)
+  - Taxa de sucesso vs falha
+  - Tempo médio de resposta
+  - Quantidade de vezes acionada como fallback
+- Alertas configuráveis (ex: notificar quando taxa de erro > 20%)
+
+### Ações Administrativas
+
+- Ativar/desativar APIs temporariamente (sem remover do cadastro)
+- Testar conexão manualmente
+- Visualizar logs de requisições recentes
+- Forçar uso de API específica para debug
+
+---
+
+## Stack Sugerida
+
+| Camada | Tecnologia |
+|--------|------------|
+| Backend | Node.js / Python |
+| Banco de Dados | PostgreSQL / Supabase |
+| Storage | Cloudflare R2 |
+| Scraping | Apify, RapidAPI, ou similares (com fallback) |
+| Frontend | React / Next.js |
+| Jobs/Scheduler | Cron / BullMQ |
+
+---
+
+## Roadmap MVP
+
+### Fase 1 — Core
+- [ ] CRUD de perfis monitorados
+- [ ] Integração com APIs de scraping (Stories + Posts)
+- [ ] Sistema de fallback entre APIs
+- [ ] Armazenamento de mídias no R2
+- [ ] Persistência de metadados no banco
+
+### Fase 2 — Admin e Monitoramento
+- [ ] Painel de gerenciamento de APIs
+- [ ] Dashboard com métricas principais
+- [ ] Logs e histórico de execuções
+
+### Fase 3 — Relatórios
+- [ ] Relatórios por período
+- [ ] Exportação de dados (CSV/JSON)
+- [ ] Filtros avançados por tipo de conteúdo
+
+---
+
